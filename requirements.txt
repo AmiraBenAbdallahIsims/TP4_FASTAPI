@@ -4,3 +4,4 @@ pytest
 httpx
 pytest-cov
 pylint
+opentelemetry-api==1.45.0

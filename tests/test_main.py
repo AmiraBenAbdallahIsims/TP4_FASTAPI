@@ -3,7 +3,7 @@
 
 from fastapi.testclient import TestClient
 
-import main
+from app import main
 
 client = TestClient(main.app)
 
@@ -108,5 +108,36 @@ def test_soustraction_nombres_egaux():
 def test_soustraction_parametre_manquant():
     """Vérifie la réponse lorsque le paramètre b est absent."""
     response = client.get("/soustraction?a=10")
+
+    assert response.status_code == 422
+
+
+def test_secure_valid_api_key():
+    """Vérifie l'accès avec une clé API valide."""
+    response = client.get(
+        "/secure",
+        headers={"api-key": "mysecretkey"}
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "message": "Welcome to the secure endpoint!"
+    }
+
+
+def test_secure_invalid_api_key():
+    """Vérifie le refus avec une clé API incorrecte."""
+    response = client.get(
+        "/secure",
+        headers={"api-key": "wrongkey"}
+    )
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Unauthorized"}
+
+
+def test_secure_missing_api_key():
+    """Vérifie le refus si la clé API est absente."""
+    response = client.get("/secure")
 
     assert response.status_code == 422
